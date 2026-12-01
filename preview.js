@@ -1,3 +1,5 @@
+import { mountMapEditor } from './map-editor.js';
+import { mountExport, portable } from './portable-map.js';
 import { mountMapHud } from './map-hud.js';
 import { createReplayAlbum } from './replay-album.js';
 import { geoArea, geoBounds, geoContains, geoDistance, geoOrthographic, geoPath, geoTransform } from 'd3-geo';
@@ -399,7 +401,18 @@ function applyStyle(data) {
   if (!editing) Object.assign(style, publishedStyle);
   homepage.redraw();
 }
-if (import.meta.env.PROD) {
+mountExport(()=>{
+  if(import.meta.env.DEV)return {};
+  const settings={};
+  for(const [key,name] of [[appliedKey,'layout'],[styleKey,'style']]){
+    try {const saved=localStorage.getItem(key);if(saved)settings[name]=JSON.parse(saved);}catch{}
+  }
+  return settings;
+});
+if(portable){
+  if(portable.layout)applySnapshot(portable.layout);
+  if(portable.style)applyStyle(portable.style);
+} else if (import.meta.env.PROD) {
   try { applySnapshot(JSON.parse(localStorage.getItem(appliedKey))); } catch { /* Use the project layout. */ }
   try {
     const saved = localStorage.getItem(styleKey);
@@ -425,9 +438,7 @@ draw();
 
 if (editing) {
   Object.assign(style, publishedStyle);
-  import('./map-editor.js').then(({ mountMapEditor }) => {
-    const scene = scenes.find(scene => scene.station.id === query.get('arrange')) ?? scenes[0];
-    mountMapEditor({style, publishedStyle, scene, scenes, homepage, appliedKey, styleKey,
-      startWithStickers:query.has('arrange') || query.get('edit') === 'stickers'});
-  });
+  const scene = scenes.find(scene => scene.station.id === query.get('arrange')) ?? scenes[0];
+  mountMapEditor({style, publishedStyle, scene, scenes, homepage, appliedKey, styleKey,
+    startWithStickers:query.has('arrange') || query.get('edit') === 'stickers'});
 }

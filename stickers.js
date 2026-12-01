@@ -1,3 +1,4 @@
+import { assetUrl } from './portable-map.js';
 import { geoAzimuthalEquidistant } from 'd3-geo';
 import { stickerSizeRange } from './layout-data.js';
 import { places, placeLabel } from './places.js';
@@ -49,7 +50,7 @@ export function createStickers(project, redraw, station) {
       masks.set(item.id,hitMask(img));
       redraw();
     };
-    img.src = import.meta.env.BASE_URL + item.art;
+    img.src = assetUrl(item.art);
     images.set(item.id, img);
   }
 

@@ -105,3 +105,16 @@ canvas.pointer-focus:focus { outline: none }
   .party-profile[open] .party-persona { transform-origin:16px 0;animation:persona-in 180ms ease-out }
   @keyframes persona-in { 0% { opacity:0;transform:scale(.9) } 70% { transform:scale(1.025) } }
 }
+
+#export-notice {
+  position: absolute; z-index: 3; top: max(12px,env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 88%; padding: 6px 12px; border-radius: 12px; background: #35362c; color: white;
+  font-size: 13px; pointer-events: none;
+}
+#export-notice:empty { padding: 0 }
+#map-export {
+  position: absolute; z-index: 2; right: max(12px,env(safe-area-inset-right)); bottom: max(8px,env(safe-area-inset-bottom));
+  padding: 5px 9px; border: 1px solid #aaa797; border-radius: 12px; background: var(--map-paper);
+  color: inherit; font: inherit; font-size: 12px; cursor: pointer;
+}
+#map-export:disabled { cursor: progress }

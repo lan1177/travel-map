@@ -1,3 +1,4 @@
+import { assetUrl } from './portable-map.js';
 import { geoDistance, geoRotation } from 'd3-geo';
 import { places, trips } from './places.js';
 
@@ -100,7 +101,7 @@ export function createShuttle() {
   let loading, previewBox;
   function load() {
     if (!loading) {
-      sticker.src = import.meta.env.BASE_URL + 'replay/ufo.webp';
+      sticker.src = assetUrl('replay/ufo.webp');
       loading = sticker.decode().catch(error => { loading = null; throw error; });
     }
     return loading;

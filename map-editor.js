@@ -1,3 +1,4 @@
+import {portable,savePortableSetting} from './portable-map.js';
 import { mountGlobeEditor } from './globe-editor.js';
 import { mountStickerEditor } from './sticker-editor.js';
 import './globe-editor.css';
@@ -65,12 +66,14 @@ export function mountMapEditor({style, publishedStyle, scene, scenes, homepage, 
           method:'POST', headers:{'Content-Type':'application/json'}, body:json,
         });
         if (response.status !== 204) throw Error();
+      } else if(portable){
+        savePortableSetting(savingLayout ? 'layout' : 'style',JSON.parse(json));
       } else {
         localStorage.setItem(savingLayout ? appliedKey : styleKey, json);
       }
       if (!savingLayout) Object.assign(publishedStyle, JSON.parse(json));
       notice.textContent = JSON.stringify(getData()) === json
-        ? label + (import.meta.env.DEV ? '已写入项目并应用到首页' : '已应用到此浏览器的首页')
+        ? label + (import.meta.env.DEV ? '已写入项目并应用到首页' : portable ? '已应用，点「保存地图」即可保存' : '已应用到此浏览器的首页')
         : label + '已应用，最新调整仍是草稿';
     } catch {
       notice.textContent = label + '应用失败，可以重试或导出草稿';

@@ -1,3 +1,4 @@
+import { portablePlugin } from './portable-build.js';
 import { journalPlugin } from './journal-server.js';
 import { defineConfig } from 'vite';
 import { rename, writeFile, rm } from 'node:fs/promises';
@@ -8,7 +9,7 @@ import { readPublishedLayout } from './layout-data.js';
 
 export default defineConfig({
   server: { watch: { ignored:['**/public/travel-journal/**'] } },
-  plugins: [journalPlugin(),{
+  plugins: [portablePlugin(),journalPlugin(),{
     name: 'save-home-layout',
     configureServer(server) {
       function register(filename, validate) {

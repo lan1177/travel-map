@@ -1,3 +1,4 @@
+import {readJournal} from './portable-map.js';
 import { albums } from './places.js';
 import { stationAlbum } from './journal-data.js';
 import { partyAvatar } from './travel-gallery.js';
@@ -68,8 +69,7 @@ export function mountMapHud(timeline){
     window.addEventListener('travel-roster-saved',({detail:{id,entry}})=>{
       edited.add(id);entries[id]=entry;update();
     });
-    fetch(import.meta.env.BASE_URL+'travel-journal/index.json',{cache:'no-store'})
-      .then(response=>response.ok?response.json():{}).then(saved=>{
+    readJournal().then(saved=>{
         for(const [id,entry] of Object.entries(saved))if(!edited.has(id))entries[id]=entry;
         update();
       }).catch(()=>{});

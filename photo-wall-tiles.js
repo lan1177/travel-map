@@ -1,3 +1,4 @@
+import { assetUrl } from './portable-map.js';
 import './photo-wall-tiles.css';
 
 // Slight variations in the long edges and a small break where the pen lifts.
@@ -39,7 +40,7 @@ export function photoTile(photo,index) {
   image.decoding = 'async';
   image.width = photo.width;
   image.height = photo.height;
-  const source = photo.preview ? import.meta.env.BASE_URL+photo.preview : photo.url;
+  const source = photo.preview ? assetUrl(photo.preview) : photo.url;
   if (photo.preview) image.addEventListener('error',()=>{image.src=photo.url;},{once:true});
   if ('IntersectionObserver' in window) image.dataset.src = source;
   else image.src = source;

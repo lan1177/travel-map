@@ -1,3 +1,4 @@
+import { assetUrl } from './portable-map.js';
 import { stationPose } from './station-camera.js';
 import { mountYearPicker } from './year-picker.js';
 import { geoInterpolate } from 'd3-geo';
@@ -10,7 +11,7 @@ import { labelSize, placeLabel, places, trips, tripName, replayStops } from './p
 const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
 const rad = Math.PI / 180;
 const placeFocusZoom = 1.5;
-const base = import.meta.env.BASE_URL;
+
 
 export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, paintReplay, editing, replayAlbum, syncProjection) {
   const maxZoom = editing ? Infinity : placeFocusZoom;
@@ -131,7 +132,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
       if (wishImages.has(item.art)) continue;
       const image = new Image();
       image.onload = redraw;
-      image.src = import.meta.env.BASE_URL + item.art;
+      image.src = assetUrl(item.art);
       wishImages.set(item.art,image);
     }
   }
@@ -181,7 +182,7 @@ export function mountHome(canvas, view, home, draw, radius, centerY, shuttle, pa
       icon.dataset.stop=String(i);
       icon.title=placeLabel(places[visit.placeId]);
       if(visits.length>1)icon.dataset.place=visit.placeId;
-      icon.src=base+visit.art;
+      icon.src=assetUrl(visit.art);
       artRow.append(icon);
     }
     const monthWrap = document.createElement('span');

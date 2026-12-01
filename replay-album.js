@@ -1,14 +1,9 @@
+import {readJournal} from './portable-map.js';
 import { places, placeLabel } from './places.js';
 import { mountTravelGallery } from './travel-gallery.js';
 import './replay-album.css';
 
 const clamp=(n,low,high)=>Math.max(low,Math.min(n,high));
-
-async function loadAlbums() {
-  const response=await fetch(import.meta.env.BASE_URL+'travel-journal/index.json',{cache:'no-store'});
-  if(!response.ok)throw Error('相册加载失败');
-  return response.json();
-}
 
 export function createReplayAlbum(style,timeline) {
   const panel=document.createElement('dialog');
@@ -128,7 +123,7 @@ export function createReplayAlbum(style,timeline) {
     settleTimer=setTimeout(()=>wall.settled(),230);
   }
   return {
-    readingTop,load:loadAlbums,use(data){manifest=data;},show,hide,
+    readingTop,load:readJournal,use(data){manifest=data;},show,hide,
     onRead(handler){pause=handler;},onClose(handler){dismiss=handler;},
   };
 }

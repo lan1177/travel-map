@@ -1,3 +1,4 @@
+import {portable,assetUrl,readJournal,writePortableEntry} from './portable-map.js';
 import { mountPhotoLayout } from './photo-wall-layout.js';
 import { stationAlbum, portraits } from './journal-data.js';
 import { photoTile } from './photo-wall-tiles.js';
@@ -7,7 +8,7 @@ import { photoPins } from './photo-pins.js';
 import { nicknameTail, journalChoices, journalFileField, journalViewport, journalInk, toolIcon } from './journal-ui.js';
 
 const base = import.meta.env.BASE_URL;
-const writable = import.meta.env.DEV;
+const writable = import.meta.env.DEV || Boolean(portable);
 const ring = 'M15.6 2.9C9.9 1.2 3.8 5.2 2.8 11.3 1.5 17.2 5.7 22.8 11.6 23.3 17.4 24.2 22.9 20.2 23.3 14.1 24 8.5 20.5 3.7 15 3.1';
 const strokes = {
   trash:'M8.4 10.1L17.9 9.8M11.1 8L14.6 7.8M9.8 11.8L10.5 17.9Q13.2 18.6 16.2 17.7L16.9 11.7',
@@ -24,7 +25,7 @@ export function avatar(person) {
     initial.className='friend-initial';initial.textContent=nicknameTail(person.name);
     initial.setAttribute('aria-hidden','true');return initial;
   }
-  const img=new Image();img.src=base+person.avatar;img.alt='';img.className='friend-avatar';return img;
+  const img=new Image();img.src=assetUrl(person.avatar);img.alt='';img.className='friend-avatar';return img;
 }
 export function partyAvatar(person){
   const member=document.createElement('span');
@@ -32,15 +33,18 @@ export function partyAvatar(person){
   member.append(avatar(person));
   return member;
 }
-const rosterChannel=typeof BroadcastChannel==='function' ? new BroadcastChannel('travel-roster:'+base) : null;
+const rosterChannel=!portable && typeof BroadcastChannel==='function' ? new BroadcastChannel('travel-roster:'+base) : null;
 function notifyRoster(detail){
   window.dispatchEvent(new CustomEvent('travel-roster-saved',{detail}));
 }
 rosterChannel?.addEventListener('message',e=>notifyRoster(e.data));
-async function writeEntry(id,form) {
+async function postEntry(id,form) {
   const response=await fetch(base+'api/travel-journal/'+id,{method:'POST',body:form});
   if (!response.ok) throw new Error((await response.json()).error ?? '保存失败，请重试');
-  const entry=await response.json();
+  return response.json();
+}
+async function writeEntry(id,form) {
+  const entry=portable ? await writePortableEntry(id,form) : await postEntry(id,form);
   if(['person','remove-person'].includes(form.get('action'))){
     const detail={id,entry:{people:entry.people,removedPeople:entry.removedPeople}};
     notifyRoster(detail);rosterChannel?.postMessage(detail);
@@ -206,7 +210,7 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
     }));
     fitFriends();
     gallery.replaceChildren(...s.album.photos.map((photo,index)=>{
-      const url=base+photo.file;
+      const url=assetUrl(photo.file);
       const tile=photoTile({...photo,url},index);
       tile.dataset.photoId=photo.id;
       const notes=s.album.comments.filter(n=>n.photo===photo.id);
@@ -401,11 +405,7 @@ export function mountTravelGallery(dialog,scroll,gallery,requestFit) {
       const s=current={id,playback,entry:{},album:stationAlbum(id),author:'',mode:'',selected:new Set(),loading:true,busy:true};
       gallery.inert=false;render();
       try{
-        if(!manifest){
-          const response=await fetch(base+'travel-journal/index.json',{cache:'no-store'});
-          if(!response.ok)throw new Error('无法读取项目相册，请重新打开');
-          manifest=await response.json();
-        }
+        if(!manifest)manifest=await readJournal();
         s.entry=manifest[id] ?? {};
       } catch(error){s.error=error.message;}
       finally {if(current===s){s.loading=false;s.busy=false;render();revealNotes();if(s.error)status.textContent=s.error;}}
