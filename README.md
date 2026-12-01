@@ -1,4 +1,4 @@
-# 友谊旅行地图
+# 旅行地图
 
 这是一个可安装的 Codex Skill，内含互动旅行地图的网页模板。装一次就能在不同文件夹里创建多张地图。每张地图都有自己的行程、同行者和相册。
 
@@ -12,7 +12,7 @@
 
 把这句话发给 Codex 即可安装：
 
-> 用 $skill-installer 从 https://github.com/lan1177/friendship-travel-map 安装仓库根目录的 Skill，路径为 `.`，安装名为 `travel-map`。
+> 用 $skill-installer 从 https://github.com/lan1177/travel-map 安装仓库根目录的 Skill，路径为 `.`，安装名为 `travel-map`。
 
 安装后重启 Codex，打开准备用来存地图的工作区，说「用 $travel-map 给我建一张旅行地图」。助手会在工作区创建独立项目，再按你选的方式开始。也可以先发几张旅行照，或先打开地图编辑器。运行网页需要 Node.js 22.12 或更新的 LTS 版本以及 npm。
 
